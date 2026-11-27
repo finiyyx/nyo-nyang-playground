@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nyo-Nyang Meme Zone</title>
+  <style>
+    :root {
+      --bg: #fff8e7;
+      --ink: #1b1b1b;
+      --pink: #ff6b9d;
+      --yellow: #ffd23f;
+      --blue: #4cc9f0;
+      --green: #7bd389;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      background-image: radial-gradient(#00000012 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+    header {
+      text-align: center;
+      padding: 56px 20px 32px;
+    }
+    h1 {
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      margin: 0;
+      display: inline-block;
+      background: var(--yellow);
+      padding: 6px 22px;
+      border: 4px solid var(--ink);
+      box-shadow: 8px 8px 0 var(--ink);
+      transform: rotate(-2deg);
+    }
+    .tagline {
+      margin-top: 28px;
+      font-size: 1.2rem;
+    }
+    .btn {
+      font: inherit;
+      font-weight: bold;
+      padding: 12px 22px;
+      border: 3px solid var(--ink);
+      background: var(--pink);
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 4px 4px 0 var(--ink);
+      transition: transform 0.08s, box-shadow 0.08s;
+    }
+    .btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+    .btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn.alt { background: var(--blue); }
+    .btn.green { background: var(--green); }
+
+    section {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+    h2 {
+      font-size: 1.8rem;
+      border-bottom: 4px dashed var(--ink);
+      padding-bottom: 6px;
+    }
+
+    /* Meme gallery */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 22px;
+    }
+    .meme {
+      background: var(--card);
+      border: 3px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--ink);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .meme-img {
+      aspect-ratio: 1 / 1;
+      border: 3px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .meme-img .cap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-family: Impact, "Arial Black", sans-serif;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000;
+      font-size: 1.3rem;
+      padding: 0 8px;
+      line-height: 1.1;
+    }
+    .cap.top { top: 8px; }
+    .cap.bottom { bottom: 8px; }
+    .meme-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .vote {
+      font: inherit;
+      font-weight: bold;
+      background: var(--yellow);
+      border: 2px solid var(--ink);
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+
+    /* Generator */
+    .gen {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 720px) { .gen { grid-template-columns: 1fr; } }
+    .gen-controls label { display: block; margin: 10px 0 4px; font-weight: bold; }
+    .gen-controls input, .gen-controls select {
+      width: 100%;
+      font: inherit;
+      padding: 10px;
+      border: 3px solid var(--ink);
+      background: #fff;
+    }
+    .gen-controls .row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    #preview {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 3px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.2s;
+    }
+    #preview .cap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-family: Impact, "Arial Black", sans-serif;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 3px 3px 0 #000, -3px -3px 0 #000, 3px -3px 0 #000, -3px 3px 0 #000;
+      font-size: clamp(1.2rem, 4vw, 2rem);
+      padding: 0 12px;
+      word-wrap: break-word;
+    }
+    #preview .emoji { font-size: 7rem; }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 32px 20px 48px;
+      border-top: 4px solid var(--ink);
+      background: var(--pink);
+    }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      background: var(--ink);
+      color: #fff;
+      padding: 12px 20px;
+      font-weight: bold;
+      transition: transform 0.3s;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>NYO-NYANG MEME ZONE 🐱</h1>
+    <p class="tagline">Tempat nyimpen meme paling absurd se-grup. Cuma buat main-main, kok. 😜</p>
+    <p><button class="btn" id="randomBtn">Meme Acak 🎲</button></p>
+  </header>
+
+  <section>
+    <h2>🔥 Galeri Meme</h2>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <section>
+    <h2>🛠️ Bikin Meme Sendiri</h2>
+    <div class="gen">
+      <div class="gen-controls">
+        <label for="topText">Teks atas</label>
+        <input id="topText" maxlength="80" placeholder="ketik di sini..." value="kalo belum ngopi" />
+
+        <label for="bottomText">Teks bawah</label>
+        <input id="bottomText" maxlength="80" placeholder="ketik di sini..." value="hidup terasa error 404" />
+
+        <label for="emoji">Gambar (emoji)</label>
+        <select id="emoji">
+          <option value="😭">😭 nangis</option>
+          <option value="🤡">🤡 badut</option>
+          <option value="💀">💀 mati ketawa</option>
+          <option value="🐸">🐸 kodok</option>
+          <option value="🍜">🍜 mie</option>
+          <option value="🚀">🚀 roket</option>
+          <option value="🦆">🦆 bebek</option>
+        </select>
+
+        <label for="bg">Warna latar</label>
+        <select id="bg">
+          <option value="#ff6b9d">Pink</option>
+          <option value="#ffd23f">Kuning</option>
+          <option value="#4cc9f0">Biru</option>
+          <option value="#7bd389">Hijau</option>
+        </select>
+
+        <div class="row">
+          <button class="btn green" id="applyBtn">Tambah ke Galeri ➕</button>
+          <button class="btn alt" id="resetBtn">Reset</button>
+        </div>
+      </div>
+      <div id="preview"><span class="emoji" id="previewEmoji">😭</span><span class="cap top" id="previewTop"></span><span class="cap bottom" id="previewBottom"></span></div>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong>Dibuat buat hiburan grup. Jangan dibawa serius.</strong></p>
+    <p>Diliat-liat aja, ketawa, terus share ke grup. 🤣</p>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "nyo-nyang-memes-v1";
+
+    const seedMemes = [
+      { top: "aku pas liat chat grup", bottom: "udah jam 2 pagi", emoji: "💀", bg: "#ff6b9d", votes: 12 },
+      { top: "tugas dikumpulin besok", bottom: "belum mulai sama sekali", emoji: "😭", bg: "#4cc9f0", votes: 9 },
+      { top: "kamu: cuma sebentar kok", bottom: "aku: 5 jam kemudian", emoji: "🤡", bg: "#ffd23f", votes: 15 },
+      { top: "diajak nongkrong", bottom: "tapi dompet tinggal debu", emoji: "🦆", bg: "#7bd389", votes: 7 },
+      { top: "nunggu notif balasan", bottom: "yang dibalas cuma emoji jempol", emoji: "🐸", bg: "#ffd23f", votes: 11 },
+      { top: "rencana minggu ini", bottom: "rebahan total", emoji: "🍜", bg: "#4cc9f0", votes: 5 }
+    ];
+
+    function loadMemes() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (Array.isArray(saved) && saved.length) return saved;
+      } catch (e) { /* abaikan */ }
+      return seedMemes.map(m => ({ ...m }));
+    }
+
+    let memes = loadMemes();
+
+    function saveMemes() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(memes)); } catch (e) { /* abaikan */ }
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function renderGallery() {
+      const gallery = document.getElementById("gallery");
+      gallery.innerHTML = memes.map((m, i) => `
+        <article class="meme">
+          <div class="meme-img" style="background:${escapeHTML(m.bg)}">
+            <span>${escapeHTML(m.emoji)}</span>
+            <span class="cap top">${escapeHTML(m.top)}</span>
+            <span class="cap bottom">${escapeHTML(m.bottom)}</span>
+          </div>
+          <div class="meme-foot">
+            <small>${m.votes} 😂</small>
+            <button class="vote" data-index="${i}">Lucu banget!</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById("toast");
+      toast.textContent = text;
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    document.getElementById("gallery").addEventListener("click", e => {
+      const btn = e.target.closest(".vote");
+      if (!btn) return;
+      const i = Number(btn.dataset.index);
+      memes[i].votes += 1;
+      saveMemes();
+      renderGallery();
+      showToast("Ketawa bareng! 😆");
+    });
+
+    document.getElementById("randomBtn").addEventListener("click", () => {
+      const m = memes[Math.floor(Math.random() * memes.length)];
+      showToast(`🎲 ${m.top} / ${m.bottom}`);
+    });
+
+    // Preview generator
+    const topInput = document.getElementById("topText");
+    const bottomInput = document.getElementById("bottomText");
+    const emojiSelect = document.getElementById("emoji");
+    const bgSelect = document.getElementById("bg");
+    const preview = document.getElementById("preview");
+
+    function updatePreview() {
+      document.getElementById("previewTop").textContent = topInput.value;
+      document.getElementById("previewBottom").textContent = bottomInput.value;
+      document.getElementById("previewEmoji").textContent = emojiSelect.value;
+      preview.style.background = bgSelect.value;
+    }
+    [topInput, bottomInput, emojiSelect, bgSelect].forEach(el => el.addEventListener("input", updatePreview));
+    updatePreview();
+
+    document.getElementById("applyBtn").addEventListener("click", () => {
+      const top = topInput.value.trim();
+      const bottom = bottomInput.value.trim();
+      if (!top && !bottom) {
+        showToast("Isi dulu teksnya dong 😅");
+        return;
+      }
+      memes.unshift({ top, bottom, emoji: emojiSelect.value, bg: bgSelect.value, votes: 0 });
+      saveMemes();
+      renderGallery();
+      showToast("Meme ditambahkan ke galeri! 🎉");
+      document.getElementById("gallery").scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      topInput.value = "";
+      bottomInput.value = "";
+      updatePreview();
+    });
+
+    renderGallery();
+  </script>
+</body>
+</html>
