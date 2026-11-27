@@ -241,7 +241,7 @@
         const article = document.createElement("article");
         article.className = "meme";
         article.innerHTML = `
-          <div class="meme-img" style="background:${cmsEscape(m.bg)}">
+          <div class="meme-img" style="background:${m.photo ? `url("${cmsEscape(m.photo)}") center/cover` : cmsEscape(m.bg)}">
             <span>${cmsEscape(m.emoji)}</span>
             <span class="cap top">${cmsEscape(m.top)}</span>
             <span class="cap bottom">${cmsEscape(m.bottom)}</span>
