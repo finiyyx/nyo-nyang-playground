@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CMS — Meme Zone</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <style>
     :root { --ink: #1b1b1b; --yellow: #ffd23f; --pink: #ff6b9d; --blue: #4cc9f0; --green: #7bd389; --bg: #fff8e7; }
     * { box-sizing: border-box; }
@@ -159,7 +161,7 @@
           <div class="full">
             <label>Foto (opsional, menggantikan warna latar)</label>
             <input type="file" accept="image/*" data-photo />
-            ${m.photo ? `<img class="thumb" src="${cmsEscape(m.photo)}" alt="" /><div class="actions" style="margin-top:6px"><button class="small danger" data-act="nophoto">Hapus foto</button></div>` : ""}
+            ${cmsSafeImage(m.photo) ? `<img class="thumb" src="${cmsEscape(cmsSafeImage(m.photo))}" alt="" /><div class="actions" style="margin-top:6px"><button class="small danger" data-act="nophoto">Hapus foto</button></div>` : ""}
           </div>
           <div class="toolbar">
             <button class="small" data-act="up">⬆️ Naik</button>
@@ -294,7 +296,11 @@
 
     (async () => {
       const draft = localStorage.getItem(CMS_DRAFT_KEY);
-      content = draft ? JSON.parse(draft) : await cmsLoad();
+      let parsed = null;
+      try { parsed = draft ? JSON.parse(draft) : null; } catch (e) { parsed = null; }
+      content = parsed && parsed.header && parsed.hero && parsed.footer && Array.isArray(parsed.memes)
+        ? parsed
+        : await cmsLoad();
       persistDraft();
       fillForm();
     })();

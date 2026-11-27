@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nyo-Nyang Meme Zone</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <style>
     :root {
       --bg: #fff8e7;
@@ -224,7 +225,7 @@
       const placeholder = document.getElementById("heroPlaceholder");
       img.onerror = () => { img.style.display = "none"; placeholder.style.display = "flex"; };
       img.onload = () => { img.style.display = "block"; placeholder.style.display = "none"; };
-      img.src = c.hero.image || "local/hero.jpg";
+      img.src = cmsSafeImage(c.hero.image) || "local/hero.jpg";
 
       document.getElementById("footerLine1").textContent = c.footer.line1;
       document.getElementById("footerLine2").textContent = c.footer.line2;
@@ -241,7 +242,7 @@
         const article = document.createElement("article");
         article.className = "meme";
         article.innerHTML = `
-          <div class="meme-img" style="background:${m.photo ? `url("${cmsEscape(m.photo)}") center/cover` : cmsEscape(m.bg)}">
+          <div class="meme-img" data-bg="${cmsEscape(m.bg)}" data-photo="${cmsEscape(cmsSafeImage(m.photo))}">
             <span>${cmsEscape(m.emoji)}</span>
             <span class="cap top">${cmsEscape(m.top)}</span>
             <span class="cap bottom">${cmsEscape(m.bottom)}</span>
@@ -251,6 +252,15 @@
             <button class="vote" data-id="${cmsEscape(m.id)}">Lucu banget!</button>
           </div>`;
         gallery.appendChild(article);
+        const box = article.querySelector(".meme-img");
+        const photo = box.dataset.photo;
+        if (photo) {
+          box.style.backgroundImage = `url("${photo}")`;
+          box.style.backgroundSize = "cover";
+          box.style.backgroundPosition = "center";
+        } else {
+          box.style.background = box.dataset.bg;
+        }
       });
     }
 
