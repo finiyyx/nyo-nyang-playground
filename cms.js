@@ -52,6 +52,16 @@ async function cmsLoad({ preview = false } = {}) {
   return structuredClone(CMS_FALLBACK);
 }
 
+// Only allow image sources we expect: uploaded data URLs, https URLs, or paths inside the repo.
+// Anything else (javascript:, odd schemes, quotes) becomes an empty string.
+function cmsSafeImage(src) {
+  const s = String(src ?? "").trim();
+  if (/^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+$/.test(s)) return s;
+  if (/^https:\/\/[^\s"'<>()\\]+$/.test(s)) return s;
+  if (/^(local|images)\/[A-Za-z0-9._\/-]+$/.test(s)) return s;
+  return "";
+}
+
 function cmsEscape(str) {
   return String(str ?? "").replace(/[&<>"']/g, c =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
