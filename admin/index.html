@@ -59,7 +59,7 @@
   </header>
 
   <main>
-    <p class="hint">Perubahan disimpan sebagai draft di browser ini. Untuk tampil di situs, klik <strong>Unduh content.json</strong> lalu ganti file <code>content.json</code> di repo dan push.</p>
+    <p class="hint"><strong>Penting:</strong> perubahan (termasuk foto) baru disimpan sebagai draft di browser ini. Landing page hanya menampilkannya setelah Anda klik <strong>Unduh content.json</strong>, menaruh file itu sebagai <code>content.json</code> di repo, lalu commit dan push. Pakai <strong>Lihat pratinjau</strong> untuk memeriksa hasilnya sebelum itu.</p>
 
     <fieldset>
       <legend>Header</legend>
@@ -225,7 +225,7 @@
         $("heroThumb").src = dataUrl;
         $("heroThumb").hidden = false;
         persistDraft();
-        flash("Foto hero diperbarui");
+        flash("Foto masuk draft. Unduh content.json lalu commit agar tampil di landing page.");
       }).catch(() => alert("Gagal membaca gambar. Coba file lain."));
     });
 
