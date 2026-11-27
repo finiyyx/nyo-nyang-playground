@@ -38,7 +38,7 @@
       border: 2px solid var(--ink); padding: 12px; margin-bottom: 12px; background: #fffdf5;
       display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px;
     }
-    .meme-item .full { grid-column: 1 / -1; }
+    .full { grid-column: 1 / -1; }
     .meme-item .toolbar { display: flex; gap: 6px; flex-wrap: wrap; grid-column: 1 / -1; }
     .hint { font-size: 0.85rem; color: #555; margin: 6px 0 0; }
     .status { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; font-weight: bold; display: none; }
@@ -106,6 +106,7 @@
           <input id="nEmoji" value="😂" maxlength="4" />
         </div>
         <div><label for="nBg">Warna latar</label><input id="nBg" type="color" value="#ff6b9d" /></div>
+        <div class="full"><label for="nPhoto">Foto (opsional)</label><input id="nPhoto" type="file" accept="image/*" /></div>
       </div>
       <p><button class="primary" id="addMeme">Tambah ke daftar</button></p>
     </fieldset>
@@ -113,7 +114,7 @@
 
   <div class="status" id="status"></div>
 
-  <script src="cms.js"></script>
+  <script src="../cms.js"></script>
   <script>
     let content = null;
 
@@ -155,6 +156,11 @@
           <div><label>Teks bawah</label><input data-k="bottom" value="${cmsEscape(m.bottom)}" /></div>
           <div><label>Emoji</label><input data-k="emoji" value="${cmsEscape(m.emoji)}" maxlength="4" /></div>
           <div><label>Warna latar</label><input data-k="bg" type="color" value="${cmsEscape(m.bg)}" /></div>
+          <div class="full">
+            <label>Foto (opsional, menggantikan warna latar)</label>
+            <input type="file" accept="image/*" data-photo />
+            ${m.photo ? `<img class="thumb" src="${cmsEscape(m.photo)}" alt="" /><div class="actions" style="margin-top:6px"><button class="small danger" data-act="nophoto">Hapus foto</button></div>` : ""}
+          </div>
           <div class="toolbar">
             <button class="small" data-act="up">⬆️ Naik</button>
             <button class="small" data-act="down">⬇️ Turun</button>
@@ -162,6 +168,15 @@
           </div>`;
         div.querySelectorAll("[data-k]").forEach(inp => {
           inp.addEventListener("input", () => { content.memes[i][inp.dataset.k] = inp.value; persistDraft(); });
+        });
+        div.querySelector("[data-photo]").addEventListener("change", e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          cmsCompressImage(file, 1000).then(dataUrl => {
+            content.memes[i].photo = dataUrl;
+            persistDraft();
+            renderMemes();
+          }).catch(() => alert("Gagal membaca gambar. Coba file lain."));
         });
         div.querySelectorAll("[data-act]").forEach(btn => {
           btn.addEventListener("click", () => {
@@ -171,6 +186,7 @@
             if (act === "up" && i > 0) [memes[i - 1], memes[i]] = [memes[i], memes[i - 1]];
             if (act === "down" && i < memes.length - 1) [memes[i + 1], memes[i]] = [memes[i], memes[i + 1]];
             if (act === "del") memes.splice(i, 1);
+            if (act === "nophoto") delete memes[i].photo;
             persistDraft();
             renderMemes();
           });
@@ -203,17 +219,14 @@
     $("heroFile").addEventListener("change", () => {
       const file = $("heroFile").files[0];
       if (!file) return;
-      if (file.size > 300 * 1024 && !confirm("Gambar lebih dari 300 KB. Tetap pakai?")) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        content.hero.image = reader.result;
+      cmsCompressImage(file, 1600).then(dataUrl => {
+        content.hero.image = dataUrl;
         $("heroUrl").value = "";
-        $("heroThumb").src = content.hero.image;
+        $("heroThumb").src = dataUrl;
         $("heroThumb").hidden = false;
         persistDraft();
-        flash("Gambar hero diperbarui");
-      };
-      reader.readAsDataURL(file);
+        flash("Foto hero diperbarui");
+      }).catch(() => alert("Gagal membaca gambar. Coba file lain."));
     });
 
     $("heroClear").addEventListener("click", () => {
@@ -223,20 +236,27 @@
       persistDraft();
     });
 
-    $("addMeme").addEventListener("click", () => {
+    $("addMeme").addEventListener("click", async () => {
       const top = $("nTop").value.trim();
       const bottom = $("nBottom").value.trim();
       if (!top && !bottom) return flash("Isi teks dulu 😅");
-      content.memes.push({ id: cmsNewId(), top, bottom, emoji: $("nEmoji").value || "😂", bg: $("nBg").value });
+      const meme = { id: cmsNewId(), top, bottom, emoji: $("nEmoji").value || "😂", bg: $("nBg").value };
+      const file = $("nPhoto").files[0];
+      if (file) {
+        try { meme.photo = await cmsCompressImage(file, 1000); }
+        catch (e) { return alert("Gagal membaca foto. Coba file lain."); }
+      }
+      content.memes.push(meme);
       $("nTop").value = "";
       $("nBottom").value = "";
+      $("nPhoto").value = "";
       persistDraft();
       renderMemes();
       flash("Meme ditambahkan");
     });
 
     $("saveDraft").addEventListener("click", () => { persistDraft(); flash("Draft tersimpan ✅"); });
-    $("openPreview").addEventListener("click", () => { persistDraft(); window.open("index.html?preview=1", "_blank"); });
+    $("openPreview").addEventListener("click", () => { persistDraft(); window.open(CMS_ROOT + "index.html?preview=1", "_blank"); });
 
     $("download").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(content, null, 2) + "\n"], { type: "application/json" });
