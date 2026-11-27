@@ -167,6 +167,30 @@
     }
     #preview .emoji { font-size: 7rem; }
 
+    /* Hero */
+    .hero { padding-top: 0; }
+    .hero-frame {
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      aspect-ratio: 16 / 9;
+      border: 4px solid var(--ink);
+      box-shadow: 8px 8px 0 var(--ink);
+      background: var(--card);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-placeholder {
+      position: absolute;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      font-weight: bold;
+    }
+
     /* Footer */
     footer {
       text-align: center;
@@ -195,6 +219,13 @@
     <p class="tagline">Tempat nyimpen meme paling absurd se-grup. Cuma buat main-main, kok. 😜</p>
     <p><button class="btn" id="randomBtn">Meme Acak 🎲</button></p>
   </header>
+
+  <section class="hero">
+    <div class="hero-frame">
+      <img src="local/hero.jpg" alt="Foto hero" class="hero-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+      <div class="hero-placeholder" style="display:flex;">🖼️ Taruh foto di <code>local/hero.jpg</code></div>
+    </div>
+  </section>
 
   <section>
     <h2>🔥 Galeri Meme</h2>
