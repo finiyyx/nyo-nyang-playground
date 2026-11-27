@@ -1,0 +1,24 @@
+{
+  "header": {
+    "title": "NYO-NYANG MEME ZONE 🐱",
+    "tagline": "Tempat nyimpen meme paling absurd se-grup. Cuma buat main-main, kok. 😜"
+  },
+  "hero": {
+    "title": "Selamat datang di Meme Zone",
+    "subtitle": "Scroll ke bawah buat liat meme terbaru.",
+    "image": ""
+  },
+  "footer": {
+    "line1": "Dibuat buat hiburan grup. Jangan dibawa serius.",
+    "line2": "Diliat-liat aja, ketawa, terus share ke grup. 🤣",
+    "bg": "#ff6b9d"
+  },
+  "memes": [
+    { "id": "m1", "top": "aku pas liat chat grup", "bottom": "udah jam 2 pagi", "emoji": "💀", "bg": "#ff6b9d" },
+    { "id": "m2", "top": "tugas dikumpulin besok", "bottom": "belum mulai sama sekali", "emoji": "😭", "bg": "#4cc9f0" },
+    { "id": "m3", "top": "kamu: cuma sebentar kok", "bottom": "aku: 5 jam kemudian", "emoji": "🤡", "bg": "#ffd23f" },
+    { "id": "m4", "top": "diajak nongkrong", "bottom": "tapi dompet tinggal debu", "emoji": "🦆", "bg": "#7bd389" },
+    { "id": "m5", "top": "nunggu notif balasan", "bottom": "yang dibalas cuma emoji jempol", "emoji": "🐸", "bg": "#ffd23f" },
+    { "id": "m6", "top": "rencana minggu ini", "bottom": "rebahan total", "emoji": "🍜", "bg": "#4cc9f0" }
+  ]
+}

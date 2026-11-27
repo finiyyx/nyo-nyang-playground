@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CMS — Meme Zone</title>
+  <style>
+    :root { --ink: #1b1b1b; --yellow: #ffd23f; --pink: #ff6b9d; --blue: #4cc9f0; --green: #7bd389; --bg: #fff8e7; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, "Trebuchet MS", sans-serif; background: var(--bg); color: var(--ink); }
+    header.top {
+      position: sticky; top: 0; z-index: 10;
+      background: var(--yellow); border-bottom: 4px solid var(--ink);
+      padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    }
+    header.top h1 { margin: 0; font-size: 1.3rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    main { max-width: 900px; margin: 0 auto; padding: 20px; }
+    fieldset { border: 3px solid var(--ink); background: #fff; padding: 16px; margin: 0 0 24px; box-shadow: 5px 5px 0 var(--ink); }
+    legend { font-weight: bold; font-size: 1.15rem; padding: 0 8px; }
+    label { display: block; font-weight: bold; margin: 10px 0 4px; font-size: 0.95rem; }
+    input, textarea, select {
+      width: 100%; font: inherit; padding: 9px; border: 2px solid var(--ink); background: #fff;
+    }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+    button {
+      font: inherit; font-weight: bold; padding: 9px 14px; border: 2px solid var(--ink);
+      background: #fff; cursor: pointer; box-shadow: 3px 3px 0 var(--ink);
+    }
+    button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    button.primary { background: var(--green); }
+    button.pink { background: var(--pink); }
+    button.blue { background: var(--blue); }
+    button.small { padding: 4px 8px; font-size: 0.85rem; box-shadow: 2px 2px 0 var(--ink); }
+    button.danger { background: #ff8a8a; }
+    .meme-item {
+      border: 2px solid var(--ink); padding: 12px; margin-bottom: 12px; background: #fffdf5;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px;
+    }
+    .meme-item .full { grid-column: 1 / -1; }
+    .meme-item .toolbar { display: flex; gap: 6px; flex-wrap: wrap; grid-column: 1 / -1; }
+    .hint { font-size: 0.85rem; color: #555; margin: 6px 0 0; }
+    .status { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; font-weight: bold; display: none; }
+    .thumb { width: 100%; max-height: 160px; object-fit: cover; border: 2px solid var(--ink); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <h1>🛠️ CMS Meme Zone</h1>
+    <div class="actions">
+      <button class="primary" id="saveDraft">Simpan draft</button>
+      <button class="blue" id="openPreview">Lihat pratinjau</button>
+      <button id="download">Unduh content.json</button>
+      <button id="importBtn">Impor JSON</button>
+      <button class="danger" id="resetBtn">Reset ke publik</button>
+      <input type="file" id="importFile" accept="application/json" hidden />
+    </div>
+  </header>
+
+  <main>
+    <p class="hint">Perubahan disimpan sebagai draft di browser ini. Untuk tampil di situs, klik <strong>Unduh content.json</strong> lalu ganti file <code>content.json</code> di repo dan push.</p>
+
+    <fieldset>
+      <legend>Header</legend>
+      <label for="hTitle">Judul</label>
+      <input id="hTitle" />
+      <label for="hTagline">Tagline</label>
+      <input id="hTagline" />
+    </fieldset>
+
+    <fieldset>
+      <legend>Hero</legend>
+      <label for="heroTitle">Judul hero</label>
+      <input id="heroTitle" />
+      <label for="heroSubtitle">Subjudul hero</label>
+      <input id="heroSubtitle" />
+      <label for="heroUrl">URL gambar (opsional)</label>
+      <input id="heroUrl" placeholder="https://... atau kosongkan untuk pakai local/hero.jpg" />
+      <label for="heroFile">Atau unggah gambar</label>
+      <input id="heroFile" type="file" accept="image/*" />
+      <p class="hint">Unggahan disimpan langsung di dalam JSON. Pakai gambar kecil (di bawah ~300 KB) supaya file tidak terlalu besar. Gambar orang lain sebaiknya pakai izin mereka dulu.</p>
+      <img id="heroThumb" class="thumb" hidden alt="" />
+      <div class="actions" style="margin-top:8px"><button class="small danger" id="heroClear">Hapus gambar CMS</button></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Footer</legend>
+      <label for="fLine1">Baris 1</label>
+      <input id="fLine1" />
+      <label for="fLine2">Baris 2</label>
+      <input id="fLine2" />
+      <label for="fBg">Warna latar footer</label>
+      <input id="fBg" type="color" />
+    </fieldset>
+
+    <fieldset>
+      <legend>Meme</legend>
+      <div id="memeList"></div>
+      <h3>➕ Tambah meme</h3>
+      <div class="grid2">
+        <div><label for="nTop">Teks atas</label><input id="nTop" maxlength="80" /></div>
+        <div><label for="nBottom">Teks bawah</label><input id="nBottom" maxlength="80" /></div>
+        <div>
+          <label for="nEmoji">Emoji</label>
+          <input id="nEmoji" value="😂" maxlength="4" />
+        </div>
+        <div><label for="nBg">Warna latar</label><input id="nBg" type="color" value="#ff6b9d" /></div>
+      </div>
+      <p><button class="primary" id="addMeme">Tambah ke daftar</button></p>
+    </fieldset>
+  </main>
+
+  <div class="status" id="status"></div>
+
+  <script src="cms.js"></script>
+  <script>
+    let content = null;
+
+    const $ = id => document.getElementById(id);
+    const flash = msg => {
+      const s = $("status");
+      s.textContent = msg;
+      s.style.display = "block";
+      clearTimeout(flash.t);
+      flash.t = setTimeout(() => (s.style.display = "none"), 1800);
+    };
+
+    function persistDraft() {
+      localStorage.setItem(CMS_DRAFT_KEY, JSON.stringify(content));
+    }
+
+    function fillForm() {
+      $("hTitle").value = content.header.title;
+      $("hTagline").value = content.header.tagline;
+      $("heroTitle").value = content.hero.title;
+      $("heroSubtitle").value = content.hero.subtitle;
+      $("heroUrl").value = content.hero.image.startsWith("data:") ? "" : content.hero.image;
+      $("heroThumb").src = content.hero.image || "";
+      $("heroThumb").hidden = !content.hero.image;
+      $("fLine1").value = content.footer.line1;
+      $("fLine2").value = content.footer.line2;
+      $("fBg").value = content.footer.bg;
+      renderMemes();
+    }
+
+    function renderMemes() {
+      const list = $("memeList");
+      list.innerHTML = "";
+      content.memes.forEach((m, i) => {
+        const div = document.createElement("div");
+        div.className = "meme-item";
+        div.innerHTML = `
+          <div><label>Teks atas</label><input data-k="top" value="${cmsEscape(m.top)}" /></div>
+          <div><label>Teks bawah</label><input data-k="bottom" value="${cmsEscape(m.bottom)}" /></div>
+          <div><label>Emoji</label><input data-k="emoji" value="${cmsEscape(m.emoji)}" maxlength="4" /></div>
+          <div><label>Warna latar</label><input data-k="bg" type="color" value="${cmsEscape(m.bg)}" /></div>
+          <div class="toolbar">
+            <button class="small" data-act="up">⬆️ Naik</button>
+            <button class="small" data-act="down">⬇️ Turun</button>
+            <button class="small danger" data-act="del">🗑️ Hapus</button>
+          </div>`;
+        div.querySelectorAll("[data-k]").forEach(inp => {
+          inp.addEventListener("input", () => { content.memes[i][inp.dataset.k] = inp.value; persistDraft(); });
+        });
+        div.querySelectorAll("[data-act]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const act = btn.dataset.act;
+            if (act === "del" && !confirm("Hapus meme ini?")) return;
+            const memes = content.memes;
+            if (act === "up" && i > 0) [memes[i - 1], memes[i]] = [memes[i], memes[i - 1]];
+            if (act === "down" && i < memes.length - 1) [memes[i + 1], memes[i]] = [memes[i], memes[i + 1]];
+            if (act === "del") memes.splice(i, 1);
+            persistDraft();
+            renderMemes();
+          });
+        });
+        list.appendChild(div);
+      });
+    }
+
+    // Bind simple text fields to content
+    const bindings = [
+      ["hTitle", c => c.header, "title"],
+      ["hTagline", c => c.header, "tagline"],
+      ["heroTitle", c => c.hero, "title"],
+      ["heroSubtitle", c => c.hero, "subtitle"],
+      ["fLine1", c => c.footer, "line1"],
+      ["fLine2", c => c.footer, "line2"],
+      ["fBg", c => c.footer, "bg"],
+    ];
+    bindings.forEach(([id, sel, key]) => {
+      $(id).addEventListener("input", () => { sel(content)[key] = $(id).value; persistDraft(); });
+    });
+
+    $("heroUrl").addEventListener("input", () => {
+      content.hero.image = $("heroUrl").value.trim();
+      $("heroThumb").src = content.hero.image;
+      $("heroThumb").hidden = !content.hero.image;
+      persistDraft();
+    });
+
+    $("heroFile").addEventListener("change", () => {
+      const file = $("heroFile").files[0];
+      if (!file) return;
+      if (file.size > 300 * 1024 && !confirm("Gambar lebih dari 300 KB. Tetap pakai?")) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        content.hero.image = reader.result;
+        $("heroUrl").value = "";
+        $("heroThumb").src = content.hero.image;
+        $("heroThumb").hidden = false;
+        persistDraft();
+        flash("Gambar hero diperbarui");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $("heroClear").addEventListener("click", () => {
+      content.hero.image = "";
+      $("heroUrl").value = "";
+      $("heroThumb").hidden = true;
+      persistDraft();
+    });
+
+    $("addMeme").addEventListener("click", () => {
+      const top = $("nTop").value.trim();
+      const bottom = $("nBottom").value.trim();
+      if (!top && !bottom) return flash("Isi teks dulu 😅");
+      content.memes.push({ id: cmsNewId(), top, bottom, emoji: $("nEmoji").value || "😂", bg: $("nBg").value });
+      $("nTop").value = "";
+      $("nBottom").value = "";
+      persistDraft();
+      renderMemes();
+      flash("Meme ditambahkan");
+    });
+
+    $("saveDraft").addEventListener("click", () => { persistDraft(); flash("Draft tersimpan ✅"); });
+    $("openPreview").addEventListener("click", () => { persistDraft(); window.open("index.html?preview=1", "_blank"); });
+
+    $("download").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(content, null, 2) + "\n"], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "content.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    $("importBtn").addEventListener("click", () => $("importFile").click());
+    $("importFile").addEventListener("change", async () => {
+      const file = $("importFile").files[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (!data.header || !data.hero || !data.footer || !Array.isArray(data.memes)) throw new Error("format");
+        content = data;
+        persistDraft();
+        fillForm();
+        flash("JSON diimpor");
+      } catch (e) {
+        alert("File tidak valid. Pastikan formatnya sama dengan content.json.");
+      }
+    });
+
+    $("resetBtn").addEventListener("click", async () => {
+      if (!confirm("Buang draft dan kembali ke konten publik?")) return;
+      localStorage.removeItem(CMS_DRAFT_KEY);
+      content = await cmsLoad();
+      persistDraft();
+      fillForm();
+      flash("Dikembalikan ke konten publik");
+    });
+
+    (async () => {
+      const draft = localStorage.getItem(CMS_DRAFT_KEY);
+      content = draft ? JSON.parse(draft) : await cmsLoad();
+      persistDraft();
+      fillForm();
+    })();
+  </script>
+</body>
+</html>
